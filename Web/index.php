@@ -30,21 +30,36 @@
             <h2 class="seccion-titulo">Próximos eventos</h2>
             <p class="seccion-subtitulo">Lo que viene en el Coliseo Centenario. Aparta tu lugar antes de que se agoten.</p>
 
-            <div class="rejilla">
+            <div class="carrusel">
+                <div class="carrusel-controles" hidden>
+                    <button type="button" class="boton boton-borde carrusel-control carrusel-anterior"
+                            aria-label="Mostrar eventos anteriores">Anterior</button>
+                    <button type="button" class="boton boton-borde carrusel-control carrusel-siguiente"
+                            aria-label="Mostrar eventos siguientes">Siguiente</button>
+                </div>
+                <div class="carrusel-ventana" role="region" aria-roledescription="carrusel"
+                     aria-label="Próximos eventos" tabindex="0">
+                    <div class="carrusel-pista">
                 <?php
                 $eventos = consulta(
                     'SELECT e.*, MIN(i.precio) AS desde, COALESCE(SUM(i.stock),0) AS disponibles
                      FROM eventos e
                      LEFT JOIN inventario i ON i.evento_id = e.id
-                     WHERE e.activo = 1
+                     WHERE e.activo = 1 AND (e.fecha >= CURDATE() OR e.fecha IS NULL)
                      GROUP BY e.id
-                     ORDER BY e.fecha IS NULL, e.fecha
-                     LIMIT 4'
+                     ORDER BY e.fecha IS NULL, e.fecha, e.id
+                     LIMIT 8'
                 );
-                foreach ($eventos as $ev) {
-                    tarjeta_evento($ev);
+                if ($eventos) {
+                    foreach ($eventos as $ev) {
+                        tarjeta_evento($ev);
+                    }
+                } else {
+                    echo '<p class="aviso">No hay próximos eventos por el momento.</p>';
                 }
                 ?>
+                    </div>
+                </div>
             </div>
 
             <div class="seccion-final">
@@ -82,5 +97,43 @@
 
     <?php require_once 'pie.php'; ?>
 
+    <script src="../Estilos/jquery-4.0.0.min.js"></script>
+    <script>
+        $(function () {
+            const $ventana = $('.carrusel-ventana');
+            const $pista = $('.carrusel-pista');
+            const $controles = $('.carrusel-controles');
+            const $anterior = $('.carrusel-anterior');
+            const $siguiente = $('.carrusel-siguiente');
+
+            function actualizarControles() {
+                const maximo = $ventana[0].scrollWidth - $ventana[0].clientWidth;
+                const posicion = $ventana.scrollLeft();
+
+                $controles.prop('hidden', maximo <= 1);
+                $anterior.prop('disabled', posicion <= 1);
+                $siguiente.prop('disabled', posicion >= maximo - 1);
+            }
+
+            function mover(direccion) {
+                const paso = $pista.children('.evento').first().outerWidth(true);
+                if (paso) {
+                    $ventana.stop().animate({
+                        scrollLeft: $ventana.scrollLeft() + direccion * paso
+                    }, 350, actualizarControles);
+                }
+            }
+
+            $anterior.on('click', function () {
+                mover(-1);
+            });
+            $siguiente.on('click', function () {
+                mover(1);
+            });
+            $ventana.on('scroll', actualizarControles);
+            $(window).on('resize', actualizarControles);
+            actualizarControles();
+        });
+    </script>
 </body>
 </html>

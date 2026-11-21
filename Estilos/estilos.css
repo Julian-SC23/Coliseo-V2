@@ -259,6 +259,59 @@ a {
     font-weight: 700;
 }
 
+.carrusel-controles {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.carrusel-controles[hidden] {
+    display: none;
+}
+
+.carrusel-control {
+    padding: 8px 16px;
+}
+
+.carrusel-control:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.carrusel-ventana {
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+}
+
+.carrusel-ventana:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 4px;
+}
+
+.carrusel-pista {
+    display: flex;
+    gap: 24px;
+}
+
+.carrusel-pista > .evento {
+    flex: 0 0 calc((100% - 48px) / 3);
+    scroll-snap-align: start;
+}
+
+@media (max-width: 900px) {
+    .carrusel-pista > .evento {
+        flex-basis: calc((100% - 24px) / 2);
+    }
+}
+
+@media (max-width: 600px) {
+    .carrusel-pista > .evento {
+        flex-basis: 100%;
+    }
+}
+
 /* =======Formulario========================================================= */
 .pagina-centrada {
     display: flex;
