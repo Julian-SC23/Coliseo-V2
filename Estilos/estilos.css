@@ -292,24 +292,12 @@ a {
 
 .carrusel-pista {
     display: flex;
-    gap: 24px;
+    gap: 0;
 }
 
 .carrusel-pista > .evento {
-    flex: 0 0 calc((100% - 48px) / 3);
+    flex: 0 0 100%;
     scroll-snap-align: start;
-}
-
-@media (max-width: 900px) {
-    .carrusel-pista > .evento {
-        flex-basis: calc((100% - 24px) / 2);
-    }
-}
-
-@media (max-width: 600px) {
-    .carrusel-pista > .evento {
-        flex-basis: 100%;
-    }
 }
 
 /* =======Formulario========================================================= */
@@ -776,4 +764,126 @@ a {
 .campo-corto {
     width: 110px;
     padding: 6px 8px;
+}
+
+/* ====== CARRUSEL DE IMÁGENES DE EVENTOS ================================== */
+.destacados-ventana {
+    position: relative;
+    overflow: hidden;
+    background: var(--fondo-2);
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+}
+
+.destacados-pista {
+    display: flex;
+    transition: transform 0.5s ease;
+}
+
+.destacados-slide {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 100%;
+}
+
+.destacados-imagen {
+    display: block;
+    width: 100%;
+    max-height: 480px;
+    aspect-ratio: 587 / 307;
+    object-fit: contain;
+    background: var(--fondo-2);
+}
+
+.destacados-pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--tarjeta);
+    border-top: 1px solid var(--borde);
+}
+
+.destacados-titulo {
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.destacados-comprar {
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--acento);
+    color: var(--fondo);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.destacados-slide:hover .destacados-comprar {
+    background: #ffffff;
+}
+
+.destacados-slide:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: -2px;
+}
+
+.destacados-flecha {
+    position: absolute;
+    top: 40%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: var(--texto);
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+
+.destacados-flecha:hover {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.destacados-anterior {
+    left: 12px;
+}
+
+.destacados-siguiente {
+    right: 12px;
+}
+
+.destacados-puntos {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.destacados-punto {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--borde);
+    cursor: pointer;
+}
+
+.destacados-punto.activo {
+    background: var(--acento);
+}
+
+@media (max-width: 700px) {
+    .destacados-pie {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .destacados-flecha {
+        width: 36px;
+        height: 36px;
+    }
 }

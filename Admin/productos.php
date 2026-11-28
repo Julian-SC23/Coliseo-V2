@@ -51,6 +51,8 @@ $productos = consulta(
                 <p class="aviso"><?= e($mensaje) ?></p>
             <?php endif; ?>
 
+            <p class="aviso" id="mensaje" style="display:none;"></p>
+
             <div class="tabla-scroll">
                 <table class="tabla">
                     <tr>
@@ -61,7 +63,7 @@ $productos = consulta(
                     <tr>
                         <td>
                             <?= (int)$p['id'] ?>
-                            <form id="f<?= (int)$p['id'] ?>" method="post" action="productos.php">
+                            <form id="f<?= (int)$p['id'] ?>" method="post" action="productos.php" onsubmit="return validarProducto(this)" novalidate>
                                 <input type="hidden" name="id" value="<?= (int)$p['id'] ?>">
                             </form>
                         </td>
@@ -79,5 +81,40 @@ $productos = consulta(
             </div>
         </div>
     </main>
+
+    <script>
+        function validarProducto(formulario) {
+            var mensaje = document.getElementById("mensaje");
+            var precio = formulario.elements["precio"];
+            var stock = formulario.elements["stock"];
+
+            // quita el marcado de error anterior
+            precio.style.borderColor = "";
+            stock.style.borderColor = "";
+
+            function fallo(campo, texto) {
+                campo.style.borderColor = "#c2185b";
+                campo.focus();
+                mensaje.style.display = "block";
+                mensaje.innerHTML = texto;
+                mensaje.scrollIntoView({ behavior: "smooth", block: "center" });
+                return false;
+            }
+
+            // 1. Precio: número positivo con hasta 2 decimales
+            var regexPrecio = /^\d{1,6}(\.\d{1,2})?$/;
+            if (!regexPrecio.test(precio.value.trim())) {
+                return fallo(precio, "Error, el precio debe ser un número sin negativos y con máximo 2 decimales.");
+            }
+
+            // 2. Stock: número entero, 0 o mayor
+            var regexStock = /^\d{1,6}$/;
+            if (!regexStock.test(stock.value.trim())) {
+                return fallo(stock, "Error, el stock debe ser un número entero de 0 en adelante.");
+            }
+
+            return true;
+        }
+    </script>
 </body>
 </html>

@@ -110,13 +110,15 @@ $tipos = ['Concierto', 'Lucha libre', 'Deportivo', 'Familiar', 'Conferencia'];
     <?php require_once 'encabezado_admin.php'; ?>
 
     <main class="contenedor pagina-centrada">
-        <form class="formulario formulario-ancho" method="post" action="evento_form.php" enctype="multipart/form-data">
+        <form class="formulario formulario-ancho" method="post" action="evento_form.php" enctype="multipart/form-data" onsubmit="return validar()" novalidate>
             <h1 class="formulario-titulo"><?= $id ? 'Editar evento' : 'Nuevo evento' ?></h1>
             <p class="formulario-subtitulo">Llena los datos que se muestran en el sitio.</p>
 
             <?php if ($error !== ''): ?>
                 <p class="aviso"><?= e($error) ?></p>
             <?php endif; ?>
+
+            <p class="aviso" id="mensaje" style="display:none;"></p>
 
             <input type="hidden" name="id" value="<?= (int)$id ?>">
 
@@ -171,5 +173,78 @@ $tipos = ['Concierto', 'Lucha libre', 'Deportivo', 'Familiar', 'Conferencia'];
             <a href="eventos.php" class="boton boton-borde boton-completo">Cancelar</a>
         </form>
     </main>
+
+    <script>
+        var hayImagenActual = <?= $ev['imagen'] !== '' ? 'true' : 'false' ?>;
+
+        function mostrarError(texto) {
+            var mensaje = document.getElementById("mensaje");
+            mensaje.style.display = "block";
+            mensaje.innerHTML = texto;
+            mensaje.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function validar() {
+            var nombre = document.getElementById("nombre").value.trim();
+            var fecha = document.getElementById("fecha").value.trim();
+            var hora = document.getElementById("hora").value.trim();
+            var lugar = document.getElementById("lugar").value.trim();
+            var descripcion = document.getElementById("descripcion").value.trim();
+            var inputImagen = document.getElementById("imagen");
+
+            // 1. Nombre del evento (obligatorio, 3 a 100 caracteres)
+            var regexTexto = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,:;&'"!¡?¿()\-]{3,100}$/;
+            if (nombre == "" || !regexTexto.test(nombre)) {
+                mostrarError("Error, escribe el nombre del evento (de 3 a 100 caracteres, sin símbolos raros).");
+                return false;
+            }
+
+            // 2. Fecha (opcional; si la escriben debe ser AAAA-MM-DD)
+            var regexFecha = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+            if (fecha != "" && !regexFecha.test(fecha)) {
+                mostrarError("Error, la fecha no es válida.");
+                return false;
+            }
+
+            // 3. Hora (opcional; formato 9:00 PM)
+            var regexHora = /^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$/i;
+            if (hora != "" && !regexHora.test(hora)) {
+                mostrarError("Error, la hora debe tener el formato 9:00 PM.");
+                return false;
+            }
+
+            // 4. Lugar (obligatorio)
+            if (lugar == "" || !regexTexto.test(lugar)) {
+                mostrarError("Error, escribe el lugar del evento (de 3 a 100 caracteres).");
+                return false;
+            }
+
+            // 5. Descripción (opcional, máximo 500 caracteres)
+            if (descripcion.length > 500) {
+                mostrarError("Error, la descripción no debe pasar de 500 caracteres.");
+                return false;
+            }
+
+            // 6. Cartel (obligatorio si el evento no tiene uno; JPG, PNG o WEBP de máx. 3 MB)
+            var archivo = inputImagen.files[0];
+            if (!archivo && !hayImagenActual) {
+                mostrarError("Error, sube el cartel del evento.");
+                return false;
+            }
+            if (archivo) {
+                var regexImagen = /\.(jpe?g|png|webp)$/i;
+                if (!regexImagen.test(archivo.name)) {
+                    mostrarError("Error, el cartel debe ser JPG, PNG o WEBP.");
+                    return false;
+                }
+                if (archivo.size > 3 * 1024 * 1024) {
+                    mostrarError("Error, el cartel no debe pesar más de 3 MB.");
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    </script>
 </body>
 </html>
