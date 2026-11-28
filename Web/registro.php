@@ -75,13 +75,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <main class="contenedor pagina-centrada">
 
-        <form class="formulario formulario-ancho" action="registro.php" method="post">
+        <form class="formulario formulario-ancho" action="registro.php" method="post" onsubmit="return validar()">
             <h1 class="formulario-titulo">Crear cuenta</h1>
             <p class="formulario-subtitulo">Elige el tipo de cuenta que necesitas y llena tus datos.</p>
 
             <?php if ($error !== ''): ?>
                 <p class="aviso"><?= e($error) ?></p>
             <?php endif; ?>
+
+            <p class="aviso" id="mensaje" style="display:none;"></p>
 
             <!-- Tipo de cuenta (los radios van primero para poder mostrar/ocultar con CSS) -->
             <input class="tipo-radio" type="radio" id="tipo-asistente" name="tipo" value="asistente" checked>
@@ -102,13 +104,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="campo">
                 <label class="campo-etiqueta" for="nombre">Nombre completo</label>
                 <input class="campo-entrada" type="text" id="nombre" name="nombre"
-                placeholder="Nombre como en INE" autocomplete="name" required>
+                placeholder="Nombre como en INE" autocomplete="name">
             </div>
 
             <div class="campo">
                 <label class="campo-etiqueta" for="correo">Correo electrónico</label>
-                <input class="campo-entrada" type="email" id="correo" name="correo"
-                placeholder="tucorreo@ejemplo.com" autocomplete="email" required>
+                <input class="campo-entrada" type="text" id="correo" name="correo"
+                placeholder="tucorreo@ejemplo.com" autocomplete="email">
             </div>
 
             <div class="campo">
@@ -166,17 +168,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="campo">
                 <label class="campo-etiqueta" for="clave">Contraseña</label>
                 <input class="campo-entrada" type="password" id="clave" name="clave"
-                placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="new-password" required>
+                placeholder="Mínimo 8 caracteres" autocomplete="new-password">
             </div>
 
             <div class="campo">
                 <label class="campo-etiqueta" for="clave2">Confirmar contraseña</label>
                 <input class="campo-entrada" type="password" id="clave2" name="clave2"
-                placeholder="Repite tu contraseña" minlength="8" autocomplete="new-password" required>
+                placeholder="Repite tu contraseña" autocomplete="new-password">
             </div>
 
             <label class="formulario-terminos">
-                <input class="formulario-casilla" type="checkbox" name="terminos" required>
+                <input class="formulario-casilla" type="checkbox" id="terminos" name="terminos">
                 <span>Acepto los <a href="#" class="formulario-enlace">términos y condiciones</a> y el aviso de privacidad.</span>
             </label>
 
@@ -190,5 +192,99 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </main>
 
     <?php require_once 'pie.php'; ?>
+
+    <script>
+        function mostrarError(texto) {
+            var mensaje = document.getElementById("mensaje");
+            mensaje.style.display = "block";
+            mensaje.innerHTML = texto;
+            mensaje.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function validar() {
+            var esAsistente = document.getElementById("tipo-asistente").checked;
+            var nombre = document.getElementById("nombre").value.trim();
+            var correo = document.getElementById("correo").value.trim();
+            var telefono = document.getElementById("telefono").value.trim();
+            var clave = document.getElementById("clave").value;
+            var clave2 = document.getElementById("clave2").value;
+            var terminos = document.getElementById("terminos").checked;
+
+            // 1. Validar nombre (no vacío y solo letras/espacios)
+            var regexLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+            if (nombre == "" || !regexLetras.test(nombre)) {
+                mostrarError("Error, escribe tu nombre completo usando solo letras.");
+                return false;
+            }
+
+            // 2. Validar correo
+            var regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!regexCorreo.test(correo)) {
+                mostrarError("Error, escribe un correo electrónico válido.");
+                return false;
+            }
+
+            // 3. Validar teléfono (es opcional, pero si escriben algo deben ser 10 a 15 dígitos)
+            var regexTelefono = /^[0-9\s]{10,15}$/;
+            if (telefono != "" && !regexTelefono.test(telefono)) {
+                mostrarError("Error, el teléfono debe tener entre 10 y 15 números.");
+                return false;
+            }
+
+            // 4. Validar datos según el tipo de cuenta elegido
+            if (esAsistente) {
+                var asistencia = document.getElementById("asistencia").value;
+                var ciudad = document.getElementById("ciudad").value.trim();
+                var regexCiudad = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s,]+$/;
+
+                if (asistencia == "") {
+                    mostrarError("Error, selecciona el tipo de asistencia.");
+                    return false;
+                }
+                if (ciudad == "" || !regexCiudad.test(ciudad)) {
+                    mostrarError("Error, escribe tu ciudad usando solo letras.");
+                    return false;
+                }
+            } else {
+                var empleado = document.getElementById("empleado").value.trim();
+                var area = document.getElementById("area-admin").value;
+                var codigo = document.getElementById("codigo").value.trim();
+                var regexEmpleado = /^[0-9]{3,10}$/;
+
+                if (!regexEmpleado.test(empleado)) {
+                    mostrarError("Error, el número de empleado debe tener entre 3 y 10 números.");
+                    return false;
+                }
+                if (area == "") {
+                    mostrarError("Error, selecciona el área del administrador.");
+                    return false;
+                }
+                if (codigo == "") {
+                    mostrarError("Error, escribe el código de autorización del Coliseo.");
+                    return false;
+                }
+            }
+
+            // 5. Validar contraseña (mínimo 8 caracteres y sin espacios)
+            if (clave.length < 8 || clave.indexOf(" ") != -1) {
+                mostrarError("Error, la contraseña debe tener mínimo 8 caracteres y sin espacios.");
+                return false;
+            }
+
+            // 6. Validar que ambas contraseñas coincidan
+            if (clave !== clave2) {
+                mostrarError("Error, las contraseñas no coinciden.");
+                return false;
+            }
+
+            // 7. Validar aceptación de términos
+            if (!terminos) {
+                mostrarError("Error, debes aceptar los términos y condiciones.");
+                return false;
+            }
+
+            return true;
+        }
+    </script>
 </body>
-</html>
+</html>

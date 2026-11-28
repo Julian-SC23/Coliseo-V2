@@ -112,7 +112,7 @@ unset($_SESSION['error_compra']);
                     </form>
 
                     <!-- 2) Elegir zona y cantidad -->
-                    <form action="pagar.php" method="post">
+                    <form action="pagar.php" method="post" id="form-compra" onsubmit="return validarCompra()" novalidate>
                         <input type="hidden" name="evento" value="<?= (int)$idEvento ?>">
 
                         <div class="campo">
@@ -120,7 +120,7 @@ unset($_SESSION['error_compra']);
                             <select class="campo-entrada" id="zona" name="inventario_id" required>
                                 <option value="">Selecciona una zona</option>
                                 <?php foreach ($zonas as $z): ?>
-                                    <option value="<?= (int)$z['id'] ?>" <?= $z['stock'] <= 0 ? 'disabled' : '' ?>>
+                                    <option value="<?= (int)$z['id'] ?>" data-precio="<?= (float)$z['precio'] ?>" data-stock="<?= (int)$z['stock'] ?>" <?= $z['stock'] <= 0 ? 'disabled' : '' ?>>
                                         <?= e($z['zona']) ?> · $<?= number_format($z['precio']) ?> MXN<?= $z['stock'] <= 0 ? ' (agotado)' : '' ?>
                                     </option>
                                 <?php endforeach; ?>
@@ -135,6 +135,9 @@ unset($_SESSION['error_compra']);
                                 <?php endfor; ?>
                             </select>
                         </div>
+
+                        <p style="font-weight:bold;" id="total-compra">Total: $0 MXN</p>
+                        <p class="aviso" id="mensaje" style="display:none;"></p>
 
                         <?php if (empty($_SESSION['usuario_id'])): ?>
                             <p class="aviso">Para comprar necesitas una cuenta. Crea una o inicia sesión para continuar.</p>
@@ -157,5 +160,58 @@ unset($_SESSION['error_compra']);
     </main>
 
     <?php require_once 'pie.php'; ?>
+
+    <script>
+        var selectZona = document.getElementById("zona");
+        var selectCantidad = document.getElementById("cantidad");
+        var textoTotal = document.getElementById("total-compra");
+        var mensaje = document.getElementById("mensaje");
+
+        // JS libre: calcula el total al cambiar la zona o la cantidad
+        function actualizarTotal() {
+            var opcion = selectZona.options[selectZona.selectedIndex];
+            var precio = parseFloat(opcion.getAttribute("data-precio")) || 0;
+            var cantidad = parseInt(selectCantidad.value, 10) || 0;
+            var total = precio * cantidad;
+            textoTotal.innerHTML = "Total: $" + total.toLocaleString("es-MX") + " MXN";
+            mensaje.style.display = "none";
+        }
+
+        function mostrarError(texto) {
+            mensaje.style.display = "block";
+            mensaje.innerHTML = texto;
+            mensaje.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        function validarCompra() {
+            var zona = selectZona.value;
+            var cantidad = selectCantidad.value;
+
+            // 1. Zona elegida (solo números)
+            if (!/^[0-9]+$/.test(zona)) {
+                mostrarError("Error, selecciona una zona.");
+                return false;
+            }
+
+            // 2. Cantidad de 1 a 6
+            if (!/^[1-6]$/.test(cantidad)) {
+                mostrarError("Error, la cantidad debe ser de 1 a 6 boletos.");
+                return false;
+            }
+
+            // 3. Que alcancen los boletos disponibles
+            var stock = parseInt(selectZona.options[selectZona.selectedIndex].getAttribute("data-stock"), 10);
+            if (parseInt(cantidad, 10) > stock) {
+                mostrarError("Error, en esa zona solo quedan " + stock + " boletos.");
+                return false;
+            }
+
+            return true;
+        }
+
+        selectZona.addEventListener("change", actualizarTotal);
+        selectCantidad.addEventListener("change", actualizarTotal);
+        actualizarTotal();
+    </script>
 </body>
 </html>

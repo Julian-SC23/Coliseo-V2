@@ -19,32 +19,60 @@
             <p class="banner-descripcion">Conciertos, lucha libre, conferencias y espectáculos.
                 Aparta tus lugares y paga seguro con PayPal.</p>
             <a href="eventos.php" class="boton">Ver todos los eventos</a>
-            <a href="#proximos" class="boton boton-borde">Próximos eventos</a>
+            <a href="#destacados" class="boton boton-borde">Próximos eventos</a>
         </div>
     </section>
 
-    <!-- =============== próximos ============================ -->
-    <section class="seccion" id="proximos">
+    <!-- =============== carrusel de imágenes de eventos ============================ -->
+    <?php
+    // AJUSTA estas dos líneas si tu proyecto usa otras rutas
+    $carpeta_imagenes = '../Recursos/';      // carpeta donde están los carteles
+    $pagina_compra    = 'comprar.php?id=';   // página de compra + id del evento
+
+    $destacados = consulta(
+        'SELECT * FROM eventos
+         WHERE activo = 1
+         ORDER BY COALESCE(fecha < CURDATE(), 0), fecha IS NULL, fecha, id
+         LIMIT 12'
+    );
+    // Solo se muestran los eventos que tienen imagen
+    $destacados = $destacados ? array_filter($destacados, fn($ev) => !empty($ev['imagen'])) : [];
+    ?>
+    <?php if ($destacados) { ?>
+    <section class="seccion" id="destacados">
         <div class="contenedor">
 
-            <h2 class="seccion-titulo">Próximos eventos</h2>
-            <p class="seccion-subtitulo">Lo que viene en el Coliseo Centenario. Aparta tu lugar antes de que se agoten.</p>
+            <h2 class="seccion-titulo">Eventos destacados</h2>
+            <p class="seccion-subtitulo">Toca una imagen para comprar tus boletos.</p>
 
-            <div class="rejilla">
-                <?php
-                $eventos = consulta(
-                    'SELECT e.*, MIN(i.precio) AS desde, COALESCE(SUM(i.stock),0) AS disponibles
-                     FROM eventos e
-                     LEFT JOIN inventario i ON i.evento_id = e.id
-                     WHERE e.activo = 1
-                     GROUP BY e.id
-                     ORDER BY e.fecha IS NULL, e.fecha
-                     LIMIT 4'
-                );
-                foreach ($eventos as $ev) {
-                    tarjeta_evento($ev);
-                }
-                ?>
+            <div class="destacados" role="region" aria-roledescription="carrusel" aria-label="Eventos destacados">
+                <div class="destacados-ventana">
+
+                    <div class="destacados-pista">
+                        <?php foreach ($destacados as $ev) {
+                            $titulo = htmlspecialchars($ev['nombre'] ?? $ev['titulo'] ?? 'Evento');
+                            $imagen = htmlspecialchars($carpeta_imagenes . $ev['imagen']);
+                            $enlace = $pagina_compra . (int)$ev['id'];
+                        ?>
+                        <a href="<?php echo $enlace; ?>" class="destacados-slide"
+                           aria-label="Comprar boletos para <?php echo $titulo; ?>">
+                            <img src="<?php echo $imagen; ?>" alt="Cartel de <?php echo $titulo; ?>" class="destacados-imagen">
+                            <span class="destacados-pie">
+                                <span class="destacados-titulo"><?php echo $titulo; ?></span>
+                                <span class="destacados-comprar">Comprar boletos</span>
+                            </span>
+                        </a>
+                        <?php } ?>
+                    </div>
+
+                    <button type="button" class="destacados-flecha destacados-anterior"
+                            aria-label="Evento anterior">&#10094;</button>
+                    <button type="button" class="destacados-flecha destacados-siguiente"
+                            aria-label="Evento siguiente">&#10095;</button>
+
+                </div>
+
+                <div class="destacados-puntos"></div>
             </div>
 
             <div class="seccion-final">
@@ -53,6 +81,7 @@
 
         </div>
     </section>
+    <?php } ?>
 
     <!-- =============== sede, fechas y pago ============================ -->
     <section class="seccion">
@@ -82,5 +111,87 @@
 
     <?php require_once 'pie.php'; ?>
 
+    <script src="../Estilos/jquery-4.0.0.min.js"></script>
+    <script>
+        // ===== carrusel de imágenes de eventos =====
+        $(function () {
+            const $carrusel = $('.destacados');
+            const $pista = $carrusel.find('.destacados-pista');
+            const $puntos = $carrusel.find('.destacados-puntos');
+            const total = $pista.children('.destacados-slide').length;
+            let actual = 0;
+            let temporizador = null;
+
+            if (total <= 1) {
+                $carrusel.find('.destacados-flecha').hide();
+                return;
+            }
+
+            function ir(indice) {
+                actual = (indice + total) % total;
+                $pista.css('transform', 'translateX(-' + (actual * 100) + '%)');
+                $puntos.children().removeClass('activo').eq(actual).addClass('activo');
+            }
+
+            function detener() {
+                clearInterval(temporizador);
+            }
+
+            function iniciar() {
+                detener();
+                // Si la persona prefiere menos movimiento, no avanza solo
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    return;
+                }
+                temporizador = setInterval(function () {
+                    ir(actual + 1);
+                }, 5000);
+            }
+
+            // un punto por cada evento
+            for (let i = 0; i < total; i++) {
+                $('<button type="button" class="destacados-punto"></button>')
+                    .attr('aria-label', 'Ir al evento ' + (i + 1))
+                    .on('click', function () {
+                        ir(i);
+                        iniciar();
+                    })
+                    .appendTo($puntos);
+            }
+
+            $carrusel.find('.destacados-anterior').on('click', function () {
+                ir(actual - 1);
+                iniciar();
+            });
+            $carrusel.find('.destacados-siguiente').on('click', function () {
+                ir(actual + 1);
+                iniciar();
+            });
+
+            // se detiene mientras el mouse o el teclado están sobre el carrusel
+            $carrusel.on('mouseenter focusin', detener);
+            $carrusel.on('mouseleave focusout', iniciar);
+
+            // deslizar con el dedo en el celular
+            let inicioX = null;
+            $carrusel.on('touchstart', function (e) {
+                inicioX = e.originalEvent.touches[0].clientX;
+            });
+            $carrusel.on('touchend', function (e) {
+                if (inicioX === null) {
+                    return;
+                }
+                const diferencia = e.originalEvent.changedTouches[0].clientX - inicioX;
+                inicioX = null;
+                if (Math.abs(diferencia) > 50) {
+                    ir(actual + (diferencia < 0 ? 1 : -1));
+                    iniciar();
+                }
+            });
+
+            ir(0);
+            iniciar();
+        });
+    </script>
 </body>
 </html>
