@@ -24,6 +24,26 @@ SET time_zone = "+00:00";
 -- --------------------------------------------------------
 
 --
+-- Estructura de tabla para la tabla `codigos_acceso`
+--
+
+CREATE TABLE `codigos_acceso` (
+  `id` int(11) NOT NULL,
+  `codigo` varchar(30) NOT NULL,
+  `usado` tinyint(1) NOT NULL DEFAULT 0,
+  `creado` timestamp NOT NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
+
+--
+-- Volcado de datos para la tabla `codigos_acceso`
+--
+
+INSERT INTO `codigos_acceso` (`id`, `codigo`, `usado`, `creado`) VALUES
+(1, '12345', 0, current_timestamp());
+
+-- --------------------------------------------------------
+
+--
 -- Estructura de tabla para la tabla `detalle_venta`
 --
 
@@ -163,8 +183,7 @@ CREATE TABLE `usuarios` (
 --
 
 INSERT INTO `usuarios` (`id`, `nombre`, `correo`, `telefono`, `clave`, `rol`, `datos_extra`, `creado`) VALUES
-(1, 'José Julian Salinas Camacho', 'salinasjulian180@gmail.com', '8721306501', '$2y$10$fN0vyMXkvEC67BG0Q3opDuvFRGVvovPwvCPOMYZ7566fbp.CdCcIy', 'asistente', '{\"institucion\":\"\",\"asistencia\":\"Presencial\",\"ciudad\":\"Torreon, Coahuila\"}', '2026-11-02 21:37:10'),
-(2, 'Francisco Isay Licerío Esquivel', 'Francisco12@gmail.com', '8721010101', '$2y$10$b/6mWj6Vy6eNo1nX3S8VqeTTCwVB4SSARhHdkCL1ipAZa4AQzpVZK', 'administrador', '{\"empleado\":\"00001\",\"area\":\"Dirección\"}', '2026-11-02 23:49:09');
+(1, 'José Julian Salinas Camacho', 'salinasjulian180@gmail.com', '8721306501', '$2y$10$fN0vyMXkvEC67BG0Q3opDuvFRGVvovPwvCPOMYZ7566fbp.CdCcIy', 'asistente', '{\"institucion\":\"\",\"asistencia\":\"Presencial\",\"ciudad\":\"Torreon, Coahuila\"}', '2026-11-02 21:37:10');
 
 -- --------------------------------------------------------
 
@@ -193,6 +212,13 @@ INSERT INTO `ventas` (`id`, `folio`, `usuario_id`, `total`, `paypal_order_id`, `
 --
 -- Índices para tablas volcadas
 --
+
+--
+-- Indices de la tabla `codigos_acceso`
+--
+ALTER TABLE `codigos_acceso`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `codigo` (`codigo`);
 
 --
 -- Indices de la tabla `detalle_venta`
@@ -235,6 +261,12 @@ ALTER TABLE `ventas`
 --
 
 --
+-- AUTO_INCREMENT de la tabla `codigos_acceso`
+--
+ALTER TABLE `codigos_acceso`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+
+--
 -- AUTO_INCREMENT de la tabla `detalle_venta`
 --
 ALTER TABLE `detalle_venta`
@@ -256,7 +288,7 @@ ALTER TABLE `inventario`
 -- AUTO_INCREMENT de la tabla `usuarios`
 --
 ALTER TABLE `usuarios`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT de la tabla `ventas`
@@ -291,15 +323,3 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-
-
-CREATE TABLE `codigos_acceso` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `codigo` varchar(30) NOT NULL,
-  `usado` tinyint(1) NOT NULL DEFAULT 0,
-  `creado` timestamp NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `codigo` (`codigo`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_spanish_ci;
-
-

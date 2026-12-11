@@ -31,9 +31,9 @@
 
     $destacados = consulta(
         'SELECT * FROM eventos
-         WHERE activo = 1
-         ORDER BY COALESCE(fecha < CURDATE(), 0), fecha IS NULL, fecha, id
-         LIMIT 12'
+        WHERE activo = 1
+        ORDER BY COALESCE(fecha < CURDATE(), 0), fecha IS NULL, fecha, id
+        LIMIT 12'
     );
     // Solo se muestran los eventos que tienen imagen
     $destacados = $destacados ? array_filter($destacados, fn($ev) => !empty($ev['imagen'])) : [];
@@ -55,7 +55,7 @@
                             $enlace = $pagina_compra . (int)$ev['id'];
                         ?>
                         <a href="<?php echo $enlace; ?>" class="destacados-slide"
-                           aria-label="Comprar boletos para <?php echo $titulo; ?>">
+                            aria-label="Comprar boletos para <?php echo $titulo; ?>">
                             <img src="<?php echo $imagen; ?>" alt="Cartel de <?php echo $titulo; ?>" class="destacados-imagen">
                             <span class="destacados-pie">
                                 <span class="destacados-titulo"><?php echo $titulo; ?></span>
