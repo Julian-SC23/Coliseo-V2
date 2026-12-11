@@ -25,7 +25,6 @@
 
     <!-- =============== carrusel de imágenes de eventos ============================ -->
     <?php
-    // AJUSTA estas dos líneas si tu proyecto usa otras rutas
     $carpeta_imagenes = '../Recursos/';      // carpeta donde están los carteles
     $pagina_compra    = 'comprar.php?id=';   // página de compra + id del evento
 
@@ -49,11 +48,13 @@
                 <div class="destacados-ventana">
 
                     <div class="destacados-pista">
+                        <!-- genera los enlaces a la infor de cada evento de carrucel -->
                         <?php foreach ($destacados as $ev) {
                             $titulo = htmlspecialchars($ev['nombre'] ?? $ev['titulo'] ?? 'Evento');
                             $imagen = htmlspecialchars($carpeta_imagenes . $ev['imagen']);
                             $enlace = $pagina_compra . (int)$ev['id'];
                         ?>
+                        <!-- genera el enlace a la pagina de compra de boletos para cada evento -->
                         <a href="<?php echo $enlace; ?>" class="destacados-slide"
                             aria-label="Comprar boletos para <?php echo $titulo; ?>">
                             <img src="<?php echo $imagen; ?>" alt="Cartel de <?php echo $titulo; ?>" class="destacados-imagen">
@@ -102,7 +103,7 @@
                 <div class="compra-caja">
                     <h3 class="compra-titulo">Registro y pago</h3>
                     <p>Crea tu cuenta y paga tus boletos en línea.</p>
-                    <a href="eventos.php"><img src="../Recursos/paypal.svg" alt="Pagar con PayPal" class="paypal"></a>
+                    <a href="eventos.php" ><img src="../Recursos/paypal.svg" alt="Pagar con PayPal" class="paypal" ></a>
                     <a href="registro.php" class="boton boton-borde boton-completo">Crear cuenta</a>
                 </div>
             </div>

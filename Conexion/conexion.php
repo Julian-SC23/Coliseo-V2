@@ -3,7 +3,7 @@
         session_start();
     }
 
-// Credenciales: viven en config.local.php (no se sube a GitHub)
+
 $config = __DIR__ . '/config.local.php';
 if (!file_exists($config)) {
     die('Falta Conexion/config.local.php. Copia config.ejemplo.php, renómbralo a config.local.php y llena tus datos.');
@@ -66,7 +66,7 @@ function fecha_es($fecha) {
     return date('j', $t) . ' ' . $meses[(int)date('n', $t)] . ' ' . date('Y', $t);
 }
 
-// Imprime la tarjeta de un evento (la misma que tenías en HTML)
+// Imprime la tarjeta de un evento
 function tarjeta_evento($ev, $conDetalle = false) {
     $agotado = ((int)$ev['disponibles'] <= 0);
     ?>
