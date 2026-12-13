@@ -1,10 +1,10 @@
 <?php
-
+// Copia este archivo como config.local.php y llena tus datos.
 define('DB_HOST', 'localhost');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_NAME', 'coliseo');
-define('DB_PORT', 3307); 
+define('DB_PORT', 3306); 
 
 define('CODIGO_ADMIN', '123456');
 

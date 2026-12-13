@@ -26,7 +26,7 @@
     <!-- =============== carrusel de imágenes de eventos ============================ -->
     <?php
     $carpeta_imagenes = '../Recursos/';      // carpeta donde están los carteles
-    $pagina_compra    = 'comprar.php?id=';   // página de compra + id del evento
+    $pagina_compra    = 'boletos.php?id=';   // página de compra + id del evento
 
     $destacados = consulta(
         'SELECT * FROM eventos
